@@ -6,7 +6,8 @@ streams the selected files with live progress; SSN lookups use binary search and
 finish in about a second.
 
 Runs on macOS 13+ on Apple Silicon and Intel (one universal binary), including Intel
-Macs running newer macOS through OpenCore Legacy Patcher.
+Macs running newer macOS through OpenCore Legacy Patcher. See
+[Mac compatibility](../README.md#mac-compatibility) for the versions it has been run on.
 
 ## Build
 
