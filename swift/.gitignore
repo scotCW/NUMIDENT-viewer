@@ -4,3 +4,4 @@ dist/
 dist-macos12/
 .swiftpm/
 /*.app/
+/macos12/
