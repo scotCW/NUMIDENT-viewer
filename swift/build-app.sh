@@ -1,11 +1,27 @@
 #!/bin/bash
 # Builds a universal (arm64 + x86_64) NUMIDENT Viewer.app into ./dist.
 # Also copies the universal numident-cli next to it.
+#   --macos12       build the macOS 12 version into ./dist-macos12 instead
+#                   (the default build needs macOS 13 or later)
 #   SIGN_IDENTITY   certificate to sign with; ad-hoc when unset
 #   NOTARY_PROFILE  notarytool keychain profile; when set, notarizes and staples
 #                   (needs a "Developer ID Application" SIGN_IDENTITY)
 set -euo pipefail
 cd "$(dirname "$0")"
+
+MIN_MACOS="13.0"
+DIST="dist"
+SCRATCH=".build"
+if [ "${1:-}" = "--macos12" ]; then
+    # Package.swift reads this to lower the deployment target.
+    export NUMIDENT_MACOS12=1
+    MIN_MACOS="12.0"
+    DIST="dist-macos12"
+    SCRATCH=".build-macos12"
+elif [ -n "${1:-}" ]; then
+    echo "usage: $0 [--macos12]" >&2
+    exit 2
+fi
 
 SIGN_IDENTITY="${SIGN_IDENTITY:--}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-}"
@@ -13,12 +29,12 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 APP_NAME="NUMIDENT Viewer"
 BUNDLE_ID="app.NUMIDENT-viewer"
 VERSION="1.0"
-DIST="dist"
 APP="$DIST/$APP_NAME.app"
 
-swift build -c release --arch arm64 --arch x86_64 --product NumidentViewer
-swift build -c release --arch arm64 --arch x86_64 --product numident-cli
-BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
+BUILD=(swift build -c release --arch arm64 --arch x86_64 --scratch-path "$SCRATCH")
+"${BUILD[@]}" --product NumidentViewer
+"${BUILD[@]}" --product numident-cli
+BIN_DIR="$("${BUILD[@]}" --show-bin-path)"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -39,7 +55,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleVersion</key><string>$VERSION</string>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
-    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>LSMinimumSystemVersion</key><string>$MIN_MACOS</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
@@ -77,4 +93,4 @@ fi
 echo
 lipo -info "$APP/Contents/MacOS/NumidentViewer"
 lipo -info "$DIST/numident-cli"
-echo "Built: $APP (signed with: $SIGN_IDENTITY)"
+echo "Built: $APP for macOS $MIN_MACOS+ (signed with: $SIGN_IDENTITY)"

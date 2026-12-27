@@ -67,7 +67,7 @@ struct PersonDetail: View {
                         Text("Conflicts between records").bold()
                     }
                 }
-                Grid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 8) {
+                CompatGrid(alignment: .topLeading, horizontalSpacing: 16, verticalSpacing: 8) {
                     FactRow(label: "Names", values: person.names)
                     FactRow(label: "Born", values: person.birthDates, conflict: person.birthDates.count > 1)
                     FactRow(label: "Sex", values: person.sexes, conflict: person.sexes.count > 1)
@@ -132,7 +132,7 @@ struct FactRow: View {
     var conflict = false
 
     var body: some View {
-        GridRow {
+        CompatGridRow {
             Text(label).bold().frame(width: 90, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 if values.isEmpty { Text("—").foregroundColor(.secondary) }
@@ -170,12 +170,13 @@ struct RecordDetail: View {
             .font(.caption)
             RawLineView(record: record)
             let fields = Layouts.fields(for: record.kind).filter { !record.value($0).isEmpty }
-            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 2) {
+            CompatGrid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 2) {
                 ForEach(fields) { f in
-                    GridRow {
+                    CompatGridRow {
                         Text("\(f.start)–\(f.end)").font(.caption.monospaced()).foregroundColor(.secondary)
-                        Text(f.group).font(.caption).foregroundColor(.secondary)
-                        Text(f.label)
+                            .gridColumn(width: 60)
+                        Text(f.group).font(.caption).foregroundColor(.secondary).gridColumn(width: 110)
+                        Text(f.label).gridColumn(width: 220)
                         Text(record.display(f)).font(.body.monospaced()).textSelection(.enabled)
                     }
                 }

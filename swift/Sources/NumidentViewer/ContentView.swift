@@ -87,23 +87,24 @@ struct HealthTable: View {
     let health: DatasetHealth
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 4) {
-            GridRow {
-                Text("Set").bold()
-                Text("Present").bold()
-                Text("Missing").bold()
-                Text("Size").bold()
+        CompatGrid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 4) {
+            CompatGridRow {
+                Text("Set").bold().gridColumn(width: 80)
+                Text("Present").bold().gridColumn(width: 60)
+                Text("Missing").bold().gridColumn(width: 150)
+                Text("Size").bold().gridColumn(width: 70)
                 Text("Suspect files").bold()
             }
-            Divider().gridCellUnsizedAxes(.horizontal)
+            Divider().gridFullWidth()
             ForEach(health.sets) { s in
-                GridRow {
-                    Text(s.kind.rawValue).font(.body.monospaced())
-                    Text("\(s.presentCount) / \(s.expectedCount)")
+                CompatGridRow {
+                    Text(s.kind.rawValue).font(.body.monospaced()).gridColumn(width: 80)
+                    Text("\(s.presentCount) / \(s.expectedCount)").gridColumn(width: 60)
                     Text(s.missingNumbers.isEmpty ? "—" : formatRanges(s.missingNumbers)
                          + (s.estimatedMissingBytes > 0 ? " (~\(Format.bytes(s.estimatedMissingBytes)))" : ""))
                         .foregroundColor(s.missingNumbers.isEmpty ? .secondary : .red)
-                    Text(Format.bytes(s.totalBytes))
+                        .gridColumn(width: 150)
+                    Text(Format.bytes(s.totalBytes)).gridColumn(width: 70)
                     Text(s.suspectFiles.isEmpty ? "—" : s.suspectFiles
                         .map { "\($0.name): \($0.problems.map(\.description).joined(separator: ", "))" }
                         .joined(separator: "\n"))
@@ -272,15 +273,15 @@ struct SearchForm: View {
     @EnvironmentObject var model: AppModel
 
     private func row<V: View>(_ label: String, @ViewBuilder _ field: () -> V) -> some View {
-        GridRow {
-            Text(label).foregroundColor(.secondary).gridColumnAlignment(.trailing)
+        CompatGridRow {
+            Text(label).foregroundColor(.secondary).gridColumn(width: 50, alignment: .trailing)
             field()
         }
     }
 
     private func header(_ title: String) -> some View {
-        GridRow {
-            Color.clear.frame(width: 1, height: 1)
+        CompatGridRow {
+            Color.clear.frame(width: 1, height: 1).gridColumn(width: 50, alignment: .trailing)
             Text(title).font(.caption.bold()).foregroundColor(.secondary).padding(.top, 4)
         }
     }
@@ -293,7 +294,7 @@ struct SearchForm: View {
 
     var body: some View {
         GroupBox("Search") {
-            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+            CompatGrid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
                 row("SSN") { TextField("", text: $model.query.ssn, prompt: Text("9 digits — instant lookup")) }
                 header("Name")
                 row("Last") { TextField("", text: $model.query.lastName) }
@@ -506,19 +507,7 @@ struct ResultsTable: View {
             }
             .width(min: 90, ideal: 130)
         }
-        .contextMenu(forSelectionType: NumidentRecord.ID.self) { ids in
-            if let id = ids.first, let r = model.results.first(where: { $0.id == id }) {
-                Button("Open person \(r.ssn)") { model.openPerson(r.ssn) }
-                Button("Copy SSN") { Pasteboard.copy(r.ssn) }
-                Button("Copy citation (Gramps)") { Pasteboard.copy(r.grampsCitation) }
-                Button("Copy file name") { Pasteboard.copy(r.fileName) }
-                Button("Copy raw line") { Pasteboard.copy(r.rawLine) }
-            }
-        } primaryAction: { ids in
-            if let id = ids.first, let r = model.results.first(where: { $0.id == id }) {
-                model.openPerson(r.ssn)
-            }
-        }
+        .resultsMenu(model: model)
     }
 
     private func eventLabel(_ r: NumidentRecord) -> String {
@@ -528,6 +517,41 @@ struct ResultsTable: View {
         case .death: return "Died \(r.deathDate)"
         }
     }
+}
+
+/// Right-click menu and double-click for the results table. macOS 12 has no per-row
+/// table menu, so there the menu acts on the selected row and double-click is unavailable;
+/// the Open person button still works.
+private struct ResultsMenu: ViewModifier {
+    @ObservedObject var model: AppModel
+
+    func body(content: Content) -> some View {
+        if #available(macOS 13, *) {
+            content.contextMenu(forSelectionType: NumidentRecord.ID.self) { ids in
+                items(ids.first)
+            } primaryAction: { ids in
+                if let id = ids.first, let r = model.results.first(where: { $0.id == id }) {
+                    model.openPerson(r.ssn)
+                }
+            }
+        } else {
+            content.contextMenu { items(model.selection.first) }
+        }
+    }
+
+    @ViewBuilder private func items(_ id: NumidentRecord.ID?) -> some View {
+        if let id, let r = model.results.first(where: { $0.id == id }) {
+            Button("Open person \(r.ssn)") { model.openPerson(r.ssn) }
+            Button("Copy SSN") { Pasteboard.copy(r.ssn) }
+            Button("Copy citation (Gramps)") { Pasteboard.copy(r.grampsCitation) }
+            Button("Copy file name") { Pasteboard.copy(r.fileName) }
+            Button("Copy raw line") { Pasteboard.copy(r.rawLine) }
+        }
+    }
+}
+
+private extension View {
+    func resultsMenu(model: AppModel) -> some View { modifier(ResultsMenu(model: model)) }
 }
 
 /// Filters the results already found; ⌘F focuses it, Esc clears it.

@@ -1,9 +1,14 @@
 // swift-tools-version:5.10
 import PackageDescription
+import Foundation
+
+// The app ships as two builds from the same code: macOS 13+ (the default) and macOS 12.
+// `build-app.sh --macos12` sets NUMIDENT_MACOS12=1 for the second one.
+let macOS12 = ProcessInfo.processInfo.environment["NUMIDENT_MACOS12"] == "1"
 
 let package = Package(
     name: "NumidentViewer",
-    platforms: [.macOS(.v13)],
+    platforms: [macOS12 ? .macOS(.v12) : .macOS(.v13)],
     products: [
         .library(name: "NumidentCore", targets: ["NumidentCore"]),
         .executable(name: "NumidentViewer", targets: ["NumidentViewer"]),

@@ -5,8 +5,9 @@ NUMDEATH) **directly from the text files**: no import, no database. Each search
 streams the selected files with live progress; SSN lookups use binary search and
 finish in about a second.
 
-Runs on macOS 13+ on Apple Silicon and Intel (one universal binary), including Intel
-Macs running newer macOS through OpenCore Legacy Patcher. See
+Runs on Apple Silicon and Intel (universal binaries), including Intel Macs running newer
+macOS through OpenCore Legacy Patcher. There are two builds from the same code: one for
+macOS 13+ and one for macOS 12 Monterey. See
 [Mac compatibility](../README.md#mac-compatibility) for the versions it has been run on.
 
 ## Build
@@ -22,12 +23,29 @@ This produces:
 - `dist/NUMIDENT Viewer.app`: universal (x86_64 + arm64), `LSMinimumSystemVersion` 13.0
 - `dist/numident-cli`: universal command-line tool (health check, search, benchmark)
 
+`./build-app.sh --macos12` builds the macOS 12 version into `dist-macos12/` instead.
+
+### The macOS 12 build
+
+`Package.swift` targets macOS 13 unless `NUMIDENT_MACOS12=1` is set, which the script does
+for `--macos12`. Code that needs a newer API goes through `Sources/NumidentViewer/Compat.swift`:
+`CompatGrid` and `CompatGridRow` are `Grid` and `GridRow` on macOS 13+ and stacks on 12,
+and `gridColumn(width:alignment:)` fixes a label column's width on 12 so the rows line up.
+Use `if #available(macOS 13, *)` for anything else, and check both builds compile:
+
+```bash
+swift build
+NUMIDENT_MACOS12=1 swift build --scratch-path .build-macos12
+NUMIDENT_MACOS12=1 swift test --scratch-path .build-macos12
+```
+
 Plain `./build-app.sh` signs ad-hoc. A copy that arrives quarantined then needs
 **right-click → Open** (or `xattr -dr com.apple.quarantine "NUMIDENT Viewer.app"`).
 
 ### Notarize with Xcode
 
-Open `NUMIDENT Viewer.xcodeproj`, choose **Product → Archive**, then in the Organizer choose
+Open `NUMIDENT Viewer.xcodeproj`, pick the **NUMIDENT Viewer** scheme (or **NUMIDENT Viewer
+(macOS 12)** for the Monterey build), choose **Product → Archive**, then in the Organizer choose
 **Distribute App → Direct Distribution**. Xcode signs with Developer ID, submits to Apple and
 staples the ticket using the signed-in account, then lets you export the app. This covers the
 app only, not `numident-cli`. A new source file in `Sources/NumidentViewer` or `Sources/NumidentCore` must also be added

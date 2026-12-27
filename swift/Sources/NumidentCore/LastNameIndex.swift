@@ -41,7 +41,7 @@ public final class LastNameIndex: @unchecked Sendable {
     private let listCount: [UInt32]    // records in surname i's list
     private let fileByKey: [String: Int]
     private let postingsPath: String
-    private let soundexCodes = OSAllocatedUnfairLock<[UInt32]?>(initialState: nil)
+    private let soundexCodes = Locked<[UInt32]?>(initialState: nil)
 
     public var surnameCount: Int { listCount.count }
 

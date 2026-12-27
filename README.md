@@ -12,16 +12,24 @@ The screenshots use synthetic data from `numident-gen`, not real records.
 
 ## Mac compatibility
 
-The app is one universal build (arm64 and x86_64) and requires macOS 13 or later. It has
-been run on:
+The app comes in two universal builds (arm64 and x86_64) from the same code:
 
-| macOS | Mac | Architecture |
-|-------|-----|--------------|
-| 26 Tahoe (26.7) | MacBook Pro, M3 Pro | arm64 |
-| 15 Sequoia (15.8) | MacBook Pro, M3 Pro | arm64 |
-| 14 Sonoma (14.8), through OpenCore Legacy Patcher | Mac Pro (Late 2013) | x86_64 |
+- **macOS 13 or later:** the main build.
+- **macOS 12 Monterey:** for Macs whose last supported macOS is Monterey, such as the
+  Mac Pro (Late 2013) without OpenCore Legacy Patcher. It works the same way, except the
+  results table has no double-click, and its right-click menu acts on the selected row.
 
-macOS 13 Ventura is supported but untested, and so is macOS 27. The app doesn't need
+It has been run on:
+
+| macOS | Build | Mac | Architecture |
+|-------|-------|-----|--------------|
+| 26 Tahoe (26.7) | 13+ | MacBook Pro, M3 Pro | arm64 |
+| 15 Sequoia (15.8) | 13+ | MacBook Pro, M3 Pro | arm64 |
+| 14 Sonoma (14.8), through OpenCore Legacy Patcher | 13+ | Mac Pro (Late 2013) | x86_64 |
+| 12 Monterey (12.7) | 12 | Mac Pro (Late 2013) | x86_64 |
+
+macOS 13 Ventura is supported but untested, and so is macOS 27. macOS 11 and earlier
+can't run either build. The app doesn't need
 Rosetta on Apple Silicon, so Apple's phase-out of Rosetta doesn't affect it. If you run
 it on a version or Mac not listed, please say so in an issue.
 

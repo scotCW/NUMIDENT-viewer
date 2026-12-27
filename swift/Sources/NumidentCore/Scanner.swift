@@ -17,7 +17,7 @@ public enum ScanError: Error, Sendable, CustomStringConvertible {
 
 /// Thread-safe cancellation flag checked by scanners once per chunk.
 public final class CancelToken: @unchecked Sendable {
-    private let flag = OSAllocatedUnfairLock(initialState: false)
+    private let flag = Locked(initialState: false)
     public init() {}
     public func cancel() { flag.withLock { $0 = true } }
     public var isCancelled: Bool { flag.withLock { $0 } }
@@ -130,8 +130,8 @@ public enum SSNIndex {
     static let headRecords: Int64 = 16_384
     static let runMapVersion = 2
 
-    private static let cache = OSAllocatedUnfairLock(initialState: [String: RunMap]())
-    private static let diskLoaded = OSAllocatedUnfairLock(initialState: false)
+    private static let cache = Locked(initialState: [String: RunMap]())
+    private static let diskLoaded = Locked(initialState: false)
 
     static var cacheURL: URL {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first

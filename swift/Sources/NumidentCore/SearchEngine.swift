@@ -102,13 +102,13 @@ final class SearchState: @unchecked Sendable {
         var filesDone = 0
     }
 
-    private let lock = OSAllocatedUnfairLock(initialState: S())
+    private let lock = Locked(initialState: S())
     let files: [CatalogFile]
     let cap: Int
     let cancel: CancelToken
     let start = Date()
     let mode: SearchMode
-    private let rate = OSAllocatedUnfairLock(initialState: RateEstimator())
+    private let rate = Locked(initialState: RateEstimator())
     let buffers: BufferPool
     let scanSlots: DispatchSemaphore
 
@@ -218,7 +218,7 @@ final class SearchState: @unchecked Sendable {
 
 /// Hands each worker a reusable 4 MB buffer; at most `concurrency` buffers ever exist.
 final class BufferPool: @unchecked Sendable {
-    private let free = OSAllocatedUnfairLock(initialState: [ScanBuffer]())
+    private let free = Locked(initialState: [ScanBuffer]())
     let chunkSize: Int
     init(chunkSize: Int) { self.chunkSize = chunkSize }
     func take() -> ScanBuffer { free.withLock { $0.popLast() } ?? ScanBuffer(chunkSize: chunkSize) }

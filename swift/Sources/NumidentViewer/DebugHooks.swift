@@ -5,6 +5,8 @@ import NumidentCore
 ///   NUMIDENT_DATA=/path            use this data folder instead of the saved one
 ///   NUMIDENT_SEARCH_LAST=NAME      run a last-name search on launch
 ///   NUMIDENT_PERSON=SSN            open the person sheet for this SSN
+///   NUMIDENT_EXPAND=1              expand every record in the person sheet
+///   NUMIDENT_DETAILS=1             open the missing-files banner's details table
 ///   NUMIDENT_FILTER=WORDS          type WORDS into the results filter 1 s before the snapshot
 ///   NUMIDENT_SORT=name|-name|born|-born   sort the results table 1 s before the snapshot
 ///   NUMIDENT_SNAPSHOT=/out.png     save the main window to a PNG after NUMIDENT_SNAPSHOT_DELAY seconds (default 4)
@@ -40,6 +42,17 @@ enum DebugHooks {
                 }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { open() }
+        }
+        if env["NUMIDENT_DETAILS"] != nil {
+            // The data folder scan collapses the banner when it finishes, so wait for it.
+            func expand() {
+                if model.health == nil || model.isScanningCatalog {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { expand() }
+                } else {
+                    model.bannerExpanded = true
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { expand() }
         }
         if let out = env["NUMIDENT_SNAPSHOT"] {
             // Light appearance so text is legible in the cached bitmap.

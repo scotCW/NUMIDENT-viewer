@@ -52,7 +52,10 @@ jobs:
       - name: Build the Swift package
         if: matrix.language == 'swift'
         working-directory: swift
-        run: swift build
+        # Both builds: macOS 13+ and the macOS 12 one, so code that breaks Monterey fails here.
+        run: |
+          swift build
+          NUMIDENT_MACOS12=1 swift build --scratch-path .build-macos12
       - uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}

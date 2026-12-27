@@ -2,6 +2,8 @@
 go/bin/
 swift/.build/
 swift/dist/
+swift/.build-macos12/
+swift/dist-macos12/
 swift/.swiftpm/
 xcuserdata/
 DerivedData/
