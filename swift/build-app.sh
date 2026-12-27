@@ -28,7 +28,8 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 
 APP_NAME="NUMIDENT Viewer"
 BUNDLE_ID="app.NUMIDENT-viewer"
-VERSION="1.0"
+VERSION="1.0.1"
+BUILD_NUMBER="2"       # keep both in step with MARKETING_VERSION and CURRENT_PROJECT_VERSION in Xcode
 APP="$DIST/$APP_NAME.app"
 
 BUILD=(swift build -c release --arch arm64 --arch x86_64 --scratch-path "$SCRATCH")
@@ -53,7 +54,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleExecutable</key><string>NumidentViewer</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>$VERSION</string>
+    <key>CFBundleVersion</key><string>$BUILD_NUMBER</string>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>LSMinimumSystemVersion</key><string>$MIN_MACOS</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
